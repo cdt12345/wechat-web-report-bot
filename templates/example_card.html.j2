@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    width: 750px;
+    background: #eef2f7;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: #1f2937;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 36px 40px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    border-top: 8px solid #07c160;
+  }
+  .kicker { font-size: 20px; color: #07c160; font-weight: 700; letter-spacing: 2px; }
+  h1 { font-size: 40px; margin: 18px 0 22px; line-height: 1.35; }
+  p { font-size: 24px; line-height: 1.7; margin: 0 0 22px; color: #374151; }
+  .link { font-size: 18px; word-break: break-all; color: #2563eb; }
+  .footer {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px dashed #d1d5db;
+    font-size: 18px;
+    color: #6b7280;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="kicker">每日网页数据播报</div>
+    <h1>{{ title }}</h1>
+    <p>{{ summary }}</p>
+    {% if link %}<div class="link">{{ link }}</div>{% endif %}
+    <div class="footer">
+      <span>{{ meta.date }} {{ meta.time }} · {{ meta.weekday }}</span>
+      <span>wechat-web-report-bot</span>
+    </div>
+  </div>
+</body>
+</html>

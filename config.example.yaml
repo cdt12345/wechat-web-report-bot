@@ -1,0 +1,88 @@
+# wechat-web-report-bot 配置示例
+# 复制为 config.yaml 后修改：python -m app init
+# 所有路径都相对于本配置文件所在目录。
+timezone: Asia/Shanghai
+state_file: state/state.json
+log_dir: logs
+
+senders:
+  # ── 通道 1：Windows 桌面微信（个人好友 / 群聊）────────────────────────────
+  # 3.9.x 客户端：pip install wxauto
+  me:
+    type: wxauto
+  # 4.x 客户端：pip install wechatauto-replica，把上面改成：
+  # me:
+  #   type: wechatauto
+  #   verify: true
+
+  # ── 通道 2：企业微信群机器人（官方 Webhook，最稳定，只能发到群）──────────
+  # 把 webhook 地址放到环境变量 WECOM_WEBHOOK_URL，避免把 key 提交到仓库。
+  ops_group:
+    type: wecom_webhook
+    msgtype: markdown
+    webhook_url: "${WECOM_WEBHOOK_URL:-https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=REPLACE_ME}"
+
+jobs:
+  # ── 示例 1：抓取静态网页（HTML + CSS 选择器）──────────────────────────────
+  - id: daily_demo
+    enabled: true
+    schedule: "0 8 * * *"              # 每天 08:00（daemon 模式用；系统计划任务可忽略）
+    source:
+      type: html
+      url: "https://example.com/"
+      timeout: 20
+    extract:
+      fields:
+        - name: title
+          selector: "title"            # <title> 标签；如果是新闻页可改成 "h1"
+        - name: summary
+          selector: "p"
+        - name: link
+          selector: "a"
+          attr: "href"
+          default: "https://example.com/"   # 页面没有 <a> 时使用默认值
+    template: templates/example_daily.md.j2
+    send_as: text                      # text（文本/Markdown）或 image（HTML 卡片截图）
+    # image_template: templates/example_card.html.j2
+    # image_width: 750
+    targets:
+      - sender: me
+        to: "文件传输助手"              # 好友备注名 / 昵称 / 群聊名称，需与微信里显示一致
+      # - sender: ops_group            # 企业微信群机器人不需要 to
+    options:
+      skip_if_unchanged: true          # 内容与上次成功发送一致时跳过
+      retry: 2                         # 抓取 / 发送失败重试次数
+      retry_delay: 5                   # 重试间隔（秒）
+      required_fields: [title, summary] # 任一字段为空则判定页面改版，直接失败
+      # fail_notify:                   # 可选：失败时发一条提醒
+      #   sender: me
+      #   to: "文件传输助手"
+
+  # ── 示例 2：抓取 JSON 接口（默认禁用，确认目标后把 enabled 改为 true）──────
+  - id: github_repo_watch
+    enabled: false
+    schedule: "30 8 * * *"
+    source:
+      type: json
+      url: "https://api.github.com/repos/cluic/wxauto"
+      headers:
+        Accept: "application/vnd.github+json"
+        User-Agent: "wechat-web-report-bot"
+    extract:
+      fields:
+        - name: repo
+          path: full_name
+        - name: stars
+          path: stargazers_count
+        - name: forks
+          path: forks_count
+        - name: desc
+          path: description
+          default: ""
+    template: templates/example_json.md.j2
+    send_as: text
+    targets:
+      - sender: me
+        to: "文件传输助手"
+    options:
+      skip_if_unchanged: true
