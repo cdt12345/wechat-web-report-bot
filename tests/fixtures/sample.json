@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "data": {
+    "date": "2026-12-20",
+    "total": 2,
+    "items": [
+      {"name": "304/2B", "price": 13800, "trend": "up"},
+      {"name": "316L/2B", "price": 24500, "trend": "down"}
+    ]
+  }
+}
